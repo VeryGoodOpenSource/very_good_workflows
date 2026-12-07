@@ -92,7 +92,7 @@ jobs:
   verify-jaspr:
     uses: ./.github/workflows/jaspr_site.yml
     with:
-      dart_sdk: "3.13.2"
+      dart_sdk: "3.14.0"
       jaspr_cli_version: "0.24.0-beta.2"
       setup: dart --version
       working_directory: examples/jaspr_site
