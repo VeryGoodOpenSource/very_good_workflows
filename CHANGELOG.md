@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.2.0](https://github.com/VeryGoodOpenSource/very_good_workflows/compare/v2.1.0...v2.2.0) (2026-12-10)
+
+
+### Features
+
+* **semantic_pull_request:** add runs_on input ([#553](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/553)) ([ffa474d](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/ffa474d22032d8e08506a28f8b661cb06d5e3792))
+* upgrade to Flutter 3.50.0 and Dart 3.14.0 ([#551](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/551)) ([85f6c7a](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/85f6c7a68ec030e088d65f223aa7d910c727ef3f)), closes [#547](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/547)
+
+
+### Miscellaneous Chores
+
+* bump amannn/action-semantic-pull-request ([#559](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/559)) ([feb9138](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/feb9138b8d5796f69a7d7aef09897b75682b3ca7))
+* bump amannn/action-semantic-pull-request from 6.1.1 to 6.1.2 in the github-actions group ([#548](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/548)) ([be97705](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/be97705afc5c0aae317a382df126f049a4bf3663))
+* bump dart-lang/setup-dart ([#556](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/556)) ([8a7edb0](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/8a7edb0fd8cf2daaa547e74b4ee83391b44ff0a3))
+* bump the jaspr-site group in /examples/jaspr_site with 3 updates ([#560](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/560)) ([fb69bbb](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/fb69bbb91785b5c41fa7acc2a32af62fb2400cb2))
+* bump very_good_analysis from 11.0.0 to 11.1.0 in /examples/flutter_package in the flutter-package group ([#562](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/562)) ([154cf0f](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/154cf0fdc512f32ebcb722f599dfc8b7c8e9c2b4))
+
 ## [2.1.0](https://github.com/VeryGoodOpenSource/very_good_workflows/compare/v2.0.3...v2.1.0) (2026-11-09)
 
 
