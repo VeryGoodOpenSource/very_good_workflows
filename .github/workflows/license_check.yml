@@ -28,6 +28,11 @@ on:
         type: string
         default: ""
         description: "Path to a file that holds the Flutter version, such as '.fvmrc'; treats the package as Flutter. Takes precedence over flutter_version when set."
+      flutter_sdk_cache_key:
+        required: false
+        type: string
+        default: ""
+        description: "Key for the Flutter SDK cache. Supports the flutter-action placeholders. Empty keeps the default key."
       allowed:
         required: false
         type: string
@@ -87,7 +92,7 @@ jobs:
         with:
           cache: true
           channel: ${{inputs.flutter_channel}}
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
+          cache-key: ${{ inputs.flutter_sdk_cache_key || format('flutter-:os:-:channel:-:version:-:arch:-:hash:-{0}', hashFiles('**/pubspec.lock')) }}
           flutter-version: ${{inputs.flutter_version}}
           flutter-version-file: ${{inputs.flutter_version_file}}
 
