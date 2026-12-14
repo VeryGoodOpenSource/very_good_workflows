@@ -60,6 +60,11 @@ on:
         required: false
         type: string
         default: "stable"
+      flutter_sdk_cache_key:
+        required: false
+        type: string
+        default: ""
+        description: "Key for the Flutter SDK cache. Supports the flutter-action placeholders. Empty keeps the default key."
       flutter_version:
         required: false
         type: string
@@ -169,7 +174,7 @@ jobs:
           flutter-version-file: ${{inputs.flutter_version_file}}
           channel: ${{inputs.flutter_channel}}
           cache: true
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
+          cache-key: ${{ inputs.flutter_sdk_cache_key || format('flutter-:os:-:channel:-:version:-:arch:-:hash:-{0}', hashFiles('**/pubspec.lock')) }}
 
       - name: 🤫 Set SSH Key
         env:

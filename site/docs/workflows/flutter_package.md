@@ -78,6 +78,14 @@ Files other than `.fvmrc` and `fvm_config.json` (such as `pubspec.yaml`) are par
 
 **Default** `""`
 
+### `flutter_sdk_cache_key`
+
+**Optional** The key for the Flutter SDK cache, passed to the Flutter setup action as `cache-key`. It supports the action's `:os:`, `:channel:`, `:version:`, `:arch:` and `:hash:` placeholders.
+
+The default key ends with a hash of every `pubspec.lock` in the repository, so any dependency change creates a new copy of the SDK cache. In a repository with many packages, those copies can fill the repository's cache storage. A key without that hash, such as `flutter-:os:-:channel:-:version:-:arch:-:hash:`, keeps one SDK cache per Flutter version. Pub dependencies are cached separately and keep their own key.
+
+**Default** `""` (uses `flutter-:os:-:channel:-:version:-:arch:-:hash:` followed by a hash of every `pubspec.lock`)
+
 ### `format_line_length`
 
 **Optional** The preferred line length preferred for running the `dart format` command. Be aware that this does not change the behavior of the analysis step and longer lines could still make the workflow fail if the rule `lines_longer_than_80_chars` is used.
