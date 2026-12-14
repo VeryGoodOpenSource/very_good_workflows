@@ -168,7 +168,7 @@ jobs:
           fetch-depth: ${{env.FETCH_DEPTH}}
 
       - name: 🐦 Setup Flutter
-        uses: subosito/flutter-action@v2.23.0
+        uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version: ${{inputs.flutter_version}}
           flutter-version-file: ${{inputs.flutter_version_file}}
