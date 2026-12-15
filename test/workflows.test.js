@@ -508,6 +508,40 @@ describe('inputs are wired into the steps that consume them', () => {
     },
   );
 
+  const flutterSdkCacheKeyTemplates = [
+    'flutter_package.yml',
+    'license_check.yml',
+  ];
+
+  test('flutterSdkCacheKeyTemplates covers every flutter-action cache-key', () => {
+    // Without this guard a new template could set a cache-key that callers
+    // cannot override.
+    const withCacheKey = workflowsReferencing('subosito/flutter-action').filter(
+      (file) => {
+        const doc = loadYaml(path.join(workflowsDir, file));
+        const jobName = Object.keys(doc.jobs)[0];
+        const step = findStep(doc, jobName, 'flutter-action');
+        return step.with['cache-key'] !== undefined;
+      },
+    );
+    expect(withCacheKey).toEqual([...flutterSdkCacheKeyTemplates].sort());
+  });
+
+  test.each(flutterSdkCacheKeyTemplates)(
+    '%s passes flutter_sdk_cache_key to flutter-action',
+    (file) => {
+      const doc = loadYaml(path.join(workflowsDir, file));
+      const jobName = Object.keys(doc.jobs)[0];
+      const step = findStep(doc, jobName, 'flutter-action');
+      const cacheKey = String(step.with['cache-key']);
+      expect(cacheKey).toContain('inputs.flutter_sdk_cache_key ||');
+      // An empty input keeps the key callers had before the input existed.
+      expect(cacheKey).toContain(
+        "format('flutter-:os:-:channel:-:version:-:arch:-:hash:-{0}', hashFiles('**/pubspec.lock'))",
+      );
+    },
+  );
+
   const dartSetupTemplates = [
     'dart_package.yml',
     'dart_pub_publish.yml',

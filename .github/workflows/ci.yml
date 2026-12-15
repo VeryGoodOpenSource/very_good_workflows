@@ -75,6 +75,7 @@ jobs:
     with:
       flutter_channel: stable
       flutter_version_file: examples/flutter_package/.fvmrc
+      flutter_sdk_cache_key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
       setup: flutter doctor --verbose
       working_directory: examples/flutter_package
 
