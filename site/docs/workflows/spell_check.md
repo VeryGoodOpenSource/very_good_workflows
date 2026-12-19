@@ -22,6 +22,39 @@ The spell check workflow consists of the following steps:
 
 **Default** `".github/cspell.json"`
 
+:::warning Breaking change in `v3`
+
+This workflow always passes `config` to
+[`cspell-action`](https://github.com/streetsidesoftware/cspell-action), and as
+of `cspell-action@v10` naming a config file stops the action from loading the
+CSpell configuration files in the `working_directory` (its `root`) or in the
+directories above it. Configuration files in subdirectories still apply.
+
+If you relied on a CSpell config in your `working_directory` being picked up
+automatically, you now need to load it explicitly. Do one of the following:
+
+- Import it from the config file you pass, using the
+  [`import`](https://cspell.org/configuration/imports/) field. It then applies
+  to every checked file:
+
+  ```json
+  {
+    "import": ["../cspell.json"]
+  }
+  ```
+
+- List every config file in `config`, one file per line. The files are merged
+  in order:
+
+  ```yaml
+  with:
+    config: |
+      .github/cspell.json
+      examples/my_project/cspell.json
+  ```
+
+:::
+
 ### `includes`
 
 **Optional** The glob patterns to filter the files to be checked. Use a new line between patterns to define multiple patterns.
