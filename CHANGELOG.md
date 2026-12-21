@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/VeryGoodOpenSource/very_good_workflows/compare/v2.2.0...v3.0.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* bump streetsidesoftware/cspell-action from 9 to 10 ([#575](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/575))
+
+### Features
+
+* bump streetsidesoftware/cspell-action from 9 to 10 ([#575](https://github.com/VeryGoodOpenSource/very_good_workflows/issues/575)) ([a3081e4](https://github.com/VeryGoodOpenSource/very_good_workflows/commit/a3081e44ae15ff7aca8877db0116abc85a9e8955))
+
 ## [2.2.0](https://github.com/VeryGoodOpenSource/very_good_workflows/compare/v2.1.0...v2.2.0) (2026-12-14)
 
 
