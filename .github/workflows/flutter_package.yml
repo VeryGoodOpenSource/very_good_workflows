@@ -17,6 +17,11 @@ on:
         type: string
         default: ""
         description: "Newline-separated list of globs to upload as a workflow artifact, relative to the repository root (e.g. '**/failures/**'). Empty disables the upload."
+      cache:
+        required: false
+        type: boolean
+        default: true
+        description: "Whether to cache the analyzer's on-disk state and the build_runner cache between runs. Keyed on the runner OS, the resolved Flutter version and every pubspec.lock, so a dependency or SDK change rebuilds them. The Flutter SDK and pub cache are handled separately by the Flutter setup action. Set to false to disable."
       cognitive_complexity_diff_base:
         required: false
         type: string
@@ -168,6 +173,7 @@ jobs:
           fetch-depth: ${{env.FETCH_DEPTH}}
 
       - name: 🐦 Setup Flutter
+        id: flutter
         uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version: ${{inputs.flutter_version}}
@@ -196,6 +202,21 @@ jobs:
         run: |
           dart pub global activate very_good_cli 1.5.0
           very_good packages get --recursive --ignore=${{inputs.package_get_excludes}}
+
+      # Seeds the analyzer's on-disk state and the build_runner cache so the
+      # Analyze step and any generation run in Run Setup start warm. The cache
+      # restores here (before those steps) and saves post-job on a key miss.
+      # The Flutter SDK and pub cache are handled by the Flutter setup action.
+      - name: 🗂️ Cache Analyzer & Build Runner State
+        if: ${{inputs.cache}}
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.dartServer/.analysis-driver
+            ${{inputs.working_directory}}/.dart_tool/build
+          key: flutter-tooling-${{runner.os}}-${{steps.flutter.outputs.VERSION}}-${{hashFiles('**/pubspec.lock')}}
+          restore-keys: |
+            flutter-tooling-${{runner.os}}-${{steps.flutter.outputs.VERSION}}-
 
       - name: ⚙️ Run Setup
         if: "${{inputs.setup != ''}}"

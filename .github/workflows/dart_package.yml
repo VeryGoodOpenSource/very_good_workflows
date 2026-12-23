@@ -17,6 +17,11 @@ on:
         type: string
         default: ""
         description: "Newline-separated list of globs to upload as a workflow artifact, relative to the repository root (e.g. 'coverage/lcov.info'). Empty disables the upload."
+      cache:
+        required: false
+        type: boolean
+        default: true
+        description: "Whether to cache the pub cache, the analyzer's on-disk state and the build_runner cache between runs. Keyed on the runner OS, the resolved Dart SDK version and every pubspec.lock, so a dependency or SDK change rebuilds them. Set to false to disable."
       cognitive_complexity_diff_base:
         required: false
         type: string
@@ -150,9 +155,19 @@ jobs:
           fetch-depth: ${{env.FETCH_DEPTH}}
 
       - name: 🎯 Setup Dart
+        id: dart
         uses: dart-lang/setup-dart@v1.8.2
         with:
           sdk: ${{inputs.dart_sdk}}
+
+      - name: 🗄️ Cache Pub Dependencies
+        if: ${{inputs.cache}}
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{runner.os}}-${{steps.dart.outputs.dart-version}}-${{hashFiles('**/pubspec.lock')}}
+          restore-keys: |
+            pub-${{runner.os}}-${{steps.dart.outputs.dart-version}}-
 
       - name: 🤫 Set SSH Key
         env:
@@ -174,6 +189,20 @@ jobs:
         run: |
           dart pub global activate very_good_cli 1.5.0
           dart pub get ${{(inputs.no_example && '--no-example') || ''}}
+
+      # Seeds the analyzer's on-disk state and the build_runner cache so the
+      # Analyze step and any generation run in Run Setup start warm. The cache
+      # restores here (before those steps) and saves post-job on a key miss.
+      - name: 🗂️ Cache Analyzer & Build Runner State
+        if: ${{inputs.cache}}
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.dartServer/.analysis-driver
+            ${{inputs.working_directory}}/.dart_tool/build
+          key: dart-tooling-${{runner.os}}-${{steps.dart.outputs.dart-version}}-${{hashFiles('**/pubspec.lock')}}
+          restore-keys: |
+            dart-tooling-${{runner.os}}-${{steps.dart.outputs.dart-version}}-
 
       - name: ⚙️ Run Setup
         if: "${{inputs.setup != ''}}"

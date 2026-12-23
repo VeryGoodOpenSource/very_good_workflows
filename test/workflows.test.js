@@ -585,6 +585,76 @@ describe('inputs are wired into the steps that consume them', () => {
   });
 });
 
+// The analyzer and build_runner caches are gated by a `cache` input and keyed on
+// OS, SDK version and pubspec.lock. A broken gate or a key that drops one of
+// those dimensions is invisible to the structural checks above, so the wiring is
+// pinned to each template here.
+describe('analyzer and build_runner caches are wired correctly', () => {
+  // Maps each cache-enabled template to the resolved-SDK-version expression its
+  // cache key must include, so a key that silently drops the SDK dimension (and
+  // would survive an SDK bump with stale state) is caught.
+  const cacheTemplates = {
+    'dart_package.yml': 'steps.dart.outputs.dart-version',
+    'flutter_package.yml': 'steps.flutter.outputs.VERSION',
+  };
+
+  test('cacheTemplates covers every actions/cache consumer', () => {
+    // Without this guard a new template could adopt actions/cache and never be
+    // checked by the key assertions below.
+    expect(workflowsReferencing('actions/cache')).toEqual(
+      Object.keys(cacheTemplates).sort(),
+    );
+  });
+
+  test.each(Object.keys(cacheTemplates))(
+    '%s declares a boolean cache input defaulting to true',
+    (file) => {
+      const doc = loadYaml(path.join(workflowsDir, file));
+      const spec = declaredInputsSpec(doc).cache;
+      expect(spec).toBeDefined();
+      expect(spec.type).toBe('boolean');
+      expect(spec.default).toBe(true);
+    },
+  );
+
+  test.each(Object.entries(cacheTemplates))(
+    '%s gates its analyzer/build cache on inputs.cache and keys it on OS, SDK and pubspec.lock',
+    (file, sdkVersionExpr) => {
+      const doc = loadYaml(path.join(workflowsDir, file));
+      const step = findStep(doc, 'build', 'Cache Analyzer');
+      expect(step).toBeDefined();
+      expect(step.uses).toContain('actions/cache');
+      expect(String(step.if)).toContain('inputs.cache');
+
+      const key = String(step.with.key);
+      expect(key).toContain('runner.os');
+      expect(key).toContain(sdkVersionExpr);
+      expect(key).toContain("hashFiles('**/pubspec.lock')");
+
+      // Both the analyzer byte store and the build_runner cache must be covered.
+      const cachedPaths = String(step.with.path);
+      expect(cachedPaths).toContain('.dartServer/.analysis-driver');
+      expect(cachedPaths).toContain('.dart_tool/build');
+    },
+  );
+
+  test('dart_package.yml caches the pub cache, which it has no other cache for', () => {
+    // The Flutter template gets its pub cache from the Flutter setup action; the
+    // Dart template has none unless this step provides it.
+    const doc = loadYaml(path.join(workflowsDir, 'dart_package.yml'));
+    const step = findStep(doc, 'build', 'Cache Pub Dependencies');
+    expect(step).toBeDefined();
+    expect(step.uses).toContain('actions/cache');
+    expect(String(step.if)).toContain('inputs.cache');
+    expect(String(step.with.path)).toContain('.pub-cache');
+
+    const key = String(step.with.key);
+    expect(key).toContain('runner.os');
+    expect(key).toContain('steps.dart.outputs.dart-version');
+    expect(key).toContain("hashFiles('**/pubspec.lock')");
+  });
+});
+
 // A version pinned in one template and floating in another is invisible to
 // every per-file assertion above: each template is internally consistent while
 // the family silently drifts apart.
