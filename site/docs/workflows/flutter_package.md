@@ -14,13 +14,14 @@ The Flutter package workflow consists of the following steps:
 2. Set SSH Key (if provided)
 3. Set Pub Tokens (if provided)
 4. Install dependencies
-5. Run Setup (if provided)
-6. Format
-7. Analyze
-8. Bloc Lint (if enabled)
-9. Cognitive Complexity (if enabled)
-10. Run tests (includes coverage collection and enforcement)
-11. Upload artifacts (if configured)
+5. Restore the analyzer and build_runner caches (unless [`cache`](#cache) is disabled)
+6. Run Setup (if provided)
+7. Format
+8. Analyze
+9. Bloc Lint (if enabled)
+10. Cognitive Complexity (if enabled)
+11. Run tests (includes coverage collection and enforcement)
+12. Upload artifacts (if configured)
 
 ## Inputs
 
@@ -225,6 +226,30 @@ Like [`artifact_paths`](#artifact_paths), these paths are resolved from the **re
 **Optional** The name given to the uploaded artifact. Must be unique across every job in the same workflow run, otherwise the upload fails with a conflict. Only relevant when [`artifact_paths`](#artifact_paths) is set.
 
 **Default** `"artifacts"`
+
+### `cache`
+
+**Optional** Whether to cache the analyzer's on-disk state (`~/.dartServer/.analysis-driver`) and the build_runner cache (`.dart_tool/build`) between runs. See [Caching](#caching).
+
+**Default** `true`
+
+## Caching
+
+A cold `flutter analyze` or `build_runner build` spends most of its time rebuilding state from nothing. When [`cache`](#cache) is enabled (the default), the workflow restores and saves two caches so those steps start warm:
+
+- The **analyzer's on-disk state** (`~/.dartServer/.analysis-driver`), restored before the Analyze step.
+- The **build_runner cache** (`.dart_tool/build`), restored before [`setup`](#setup) runs, so a `build_runner build` invoked there reuses prior generation.
+
+Both are keyed on the runner OS, the resolved Flutter version and a hash of every `pubspec.lock`, so a dependency bump or an SDK change starts from a clean cache instead of stale state. Each cache saves after the run on a new key, and GitHub evicts the least recently used caches once the repository's cache storage is full.
+
+The Flutter SDK and the pub cache are cached separately by the Flutter setup action and are controlled through [`flutter_sdk_cache_key`](#flutter_sdk_cache_key), not by this input.
+
+Set `cache: false` to opt out entirely, for example when debugging a result you suspect a stale cache is affecting:
+
+```yaml
+with:
+  cache: false
+```
 
 ## Secrets
 
