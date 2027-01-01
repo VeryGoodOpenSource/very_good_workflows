@@ -82,7 +82,7 @@ jobs:
 
       - name: 🎯 Setup Dart
         if: env.is_flutter == 'false'
-        uses: dart-lang/setup-dart@v1.8.2
+        uses: dart-lang/setup-dart@v1.9.0
         with:
           sdk: ${{inputs.dart_sdk}}
 
